@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>发布职位 - AI评估规则配置</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'PingFang SC','Helvetica Neue','Microsoft YaHei',sans-serif;background:#f5f7fa;color:#1d2129;font-size:13px;overflow:hidden;height:100vh}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:#d9d9d9;border-radius:3px}
+
+.app{display:flex;height:100vh}
+
+/* Sidebar */
+.sidebar{width:56px;background:#fff;border-right:1px solid #e8ecf0;display:flex;flex-direction:column;align-items:center;padding:10px 0;flex-shrink:0}
+.s-logo{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#2a9df4,#6bc5f8);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;margin-bottom:18px;cursor:pointer;box-shadow:0 2px 8px rgba(42,157,244,.25)}
+.s-item{width:42px;height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#86909c;margin-bottom:2px;transition:all .15s}
+.s-item:hover{background:#f5f7fa;color:#4e5969}.s-item.active{background:#e8f4fd;color:#2a9df4}
+.s-item svg{width:20px;height:20px}
+.s-spacer{flex:1}
+
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+
+/* Topbar */
+.topbar{height:50px;background:#fff;border-bottom:1px solid #e8ecf0;display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0}
+.tb-ham{cursor:pointer;color:#4e5969;padding:4px;display:flex;align-items:center}
+.tb-title{font-size:16px;font-weight:600}
+.tb-spacer{flex:1}
+.tb-search{display:flex;height:34px;border:1px solid #e8ecf0;border-radius:6px;overflow:hidden;width:250px}
+.tb-search input{flex:1;border:none;padding:0 10px;font-size:12px;outline:none;font-family:inherit}.tb-search input::placeholder{color:#c0c4cc}
+.tb-search-btn{width:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;background:#2a9df4;border:none}
+.tb-add{height:34px;padding:0 14px;border-radius:6px;background:#2a9df4;color:#fff;border:none;font-size:13px;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.tb-add:hover{background:#1a8de0}
+.tb-help{height:28px;padding:0 10px;border-radius:14px;background:#e8ffe8;color:#00b42a;border:none;font-size:11px;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:3px}
+.tb-icon{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#86909c}.tb-icon:hover{background:#f5f7fa}
+.tb-avatar{width:32px;height:32px;border-radius:50%;background:#ffe4cc;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer}
+
+/* Breadcrumb */
+.bc{height:34px;background:#fff;border-bottom:1px solid #f0f2f5;display:flex;align-items:center;padding:0 16px;flex-shrink:0}
+.bc-tag{padding:2px 8px;border-radius:3px;background:#e8f4fd;color:#2a9df4;font-size:11px;font-weight:500}.bc-tag::before{content:'• '}
+.bc-right{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:11px;color:#86909c;cursor:pointer}.bc-right:hover{color:#4e5969}
+
+/* Steps bar */
+.steps-bar{background:#fff;padding:18px 0 14px;flex-shrink:0}
+.steps-wrap{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.step{display:flex;align-items:center;gap:8px}
+.step-c{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0}
+.step-c.done{background:#2a9df4;color:#fff}
+.step-c.active{background:#2a9df4;color:#fff}
+.step-c.pending{background:#e5e6eb;color:#b0b5be}
+.step-t .sl{font-size:11px;color:#b0b5be}.step-t .sn{font-size:13px;color:#b0b5be;font-weight:500}
+.step.done .sl{color:#86909c}.step.done .sn{color:#1d2129}
+.step.active .sl{color:#2a9df4}.step.active .sn{color:#2a9df4;font-weight:600}
+.step-l{width:60px;height:0;border-top:2px dashed #d0d5dd;margin:0 12px;flex-shrink:0}
+.step-l.done{border-top-color:#2a9df4;border-top-style:dashed}
+
+.content-scroll{flex:1;overflow-y:auto;padding:20px 24px 100px}
+.content-inner{max-width:860px;margin:0 auto}
+
+/* Cards */
+.card{background:#fff;border-radius:12px;border:1px solid #f0f0f0;padding:24px 28px;margin-bottom:20px}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.ct{font-size:15px;font-weight:600}.ctime{font-size:12px;color:#86909c}
+
+/* Strategy */
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.sc{padding:18px 14px;border-radius:12px;cursor:pointer;border:2px solid #f0f0f0;background:#fafafa;transition:all .2s;position:relative;text-align:center}
+.sc:hover{border-color:#b8d8f8}.sc.active{border-color:#2a9df4;background:#f5faff}
+.sc-ck{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:#2a9df4;color:#fff;display:none;align-items:center;justify-content:center;font-size:11px}.sc.active .sc-ck{display:flex}
+.sc-icon{font-size:28px;margin-bottom:8px}.sc-name{font-size:13px;font-weight:600;color:#1d2129;margin-bottom:5px}.sc-desc{font-size:11px;color:#64748b;line-height:1.5}
+.sc.custom{border-style:dashed}
+
+/* Toggle */
+.tg{width:44px;height:24px;border-radius:12px;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.tg.on{background:#2a9df4}.tg.off{background:#d1d5db}
+.tg-d{width:20px;height:20px;border-radius:50%;background:#fff;position:absolute;top:2px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.tg.on .tg-d{left:22px}.tg.off .tg-d{left:2px}
+
+/* Rule table */
+.rt-head{display:grid;grid-template-columns:220px 1fr;padding:10px 0;border-bottom:1px solid #e8ecf0;font-size:12px;color:#86909c;font-weight:500}
+.rt-row{display:grid;grid-template-columns:220px 1fr;padding:14px 0;border-bottom:1px solid #f5f6fa;align-items:start;gap:8px}
+.rt-row:last-child{border-bottom:none}
+.rt-name{font-size:13px;font-weight:600;color:#1d2129;padding-top:6px;line-height:1.4}
+.rt-params{display:flex;flex-direction:column;gap:8px}
+.rt-param-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rt-params .lb{color:#86909c;font-size:12px;min-width:130px}
+.ni{width:68px;height:32px;border:1px solid #dde0e4;border-radius:6px;text-align:center;font-size:14px;font-weight:600;color:#1d2129;font-family:inherit;outline:none;transition:border-color .15s;-moz-appearance:textfield}
+.ni::-webkit-inner-spin-button,.ni::-webkit-outer-spin-button{opacity:1;height:26px}
+.ni:focus{border-color:#2a9df4;box-shadow:0 0 0 2px rgba(42,157,244,.1)}
+.ni.sm{width:52px}
+.ut{color:#86909c;font-size:12px}
+.rt-header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #f0f2f5}
+.rt-weight-wrap{display:flex;align-items:center;gap:6px;background:#f0f7ff;border:1px solid #c8e0fa;border-radius:8px;padding:5px 12px}
+.rt-weight-label{font-size:12px;color:#4e7faf;font-weight:500}
+.ni-weight{width:54px;height:28px;border:1px solid #b8d4f5;border-radius:5px;text-align:center;font-size:13px;font-weight:700;color:#1a5fa8;font-family:inherit;outline:none;background:#fff;-moz-appearance:textfield}
+.ni-weight::-webkit-inner-spin-button,.ni-weight::-webkit-outer-spin-button{opacity:1;height:22px}
+.ni-weight:focus{border-color:#2a9df4;box-shadow:0 0 0 2px rgba(42,157,244,.12)}
+.wt-sum{font-size:11px;padding:3px 8px;border-radius:5px;font-weight:600;margin-left:4px}
+.wt-sum.ok{background:#e8ffea;color:#00b42a}
+.wt-sum.warn{background:#fff3e0;color:#f77d00}
+.wt-sum.err{background:#ffe8e8;color:#f53f3f}
+
+.add-rule{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;border:1px dashed #d0d5dd;border-radius:8px;cursor:pointer;color:#86909c;font-size:12px;transition:all .15s;margin-top:12px}
+.add-rule:hover{border-color:#2a9df4;color:#2a9df4;background:#f5faff}
+
+/* Star mapping */
+.star-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.star-item{padding:10px 8px;border-radius:8px;background:#f8fafc;border:1px solid #f0f0f0;text-align:center}
+.star-display{font-size:14px;letter-spacing:2px;margin-bottom:3px}.star-on{color:#f7ba1e}.star-off{color:#e5e6eb}
+.star-range{font-size:11px;color:#64748b;display:flex;align-items:center;justify-content:center;gap:2px;margin-top:2px}
+.star-range-input{width:38px;height:22px;border:1px solid #dde0e4;border-radius:4px;text-align:center;font-size:11px;font-weight:600;color:#1d2129;font-family:inherit;outline:none;-moz-appearance:textfield}
+.star-range-input::-webkit-inner-spin-button,.star-range-input::-webkit-outer-spin-button{display:none}
+.star-range-input:focus{border-color:#2a9df4;box-shadow:0 0 0 2px rgba(42,157,244,.1)}
+.star-lbl{font-size:10px;color:#86909c;margin-top:2px}
+
+/* Filter */
+.filter-simple{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.filter-item{display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:10px;background:#f8fafc;border:1px solid #f0f0f0;flex:1;min-width:240px}
+.filter-label{font-size:13px;font-weight:600;color:#475569;white-space:nowrap}
+.filter-star-btns{display:flex;gap:4px}
+.f-star-btn{padding:5px 10px;border-radius:6px;border:none;cursor:pointer;font-weight:600;font-size:12px;font-family:inherit;transition:all .15s}
+.f-star-btn.on{background:#2a9df4;color:#fff}.f-star-btn.off{background:#e5e6eb;color:#64748b}
+
+.dis{opacity:.4;pointer-events:none}
+
+/* Bottom bar */
+.bb{position:fixed;bottom:0;left:56px;right:0;background:#fff;border-top:1px solid #e5e6eb;padding:14px 0;z-index:100}
+.bb-inner{max-width:860px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:0 24px}
+.btn{padding:10px 28px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;transition:all .15s}
+.btn-o{border:1px solid #e5e6eb;background:#fff;color:#475569}.btn-o:hover{border-color:#2a9df4;color:#2a9df4}
+.btn-p{border:none;background:#2a9df4;color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(42,157,244,.3)}.btn-p:hover{background:#1a8de0}
+.btn-g{display:flex;gap:12px}
+
+/* Toast & Modal */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-70px);background:#1d2129;color:#fff;padding:10px 24px;border-radius:8px;font-size:13px;z-index:9999;transition:transform .3s cubic-bezier(.22,1,.36,1);pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.2)}.toast.show{transform:translateX(-50%) translateY(0)}
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1000;justify-content:center;align-items:center}.mbg.show{display:flex}
+.modal{background:#fff;border-radius:12px;padding:24px 28px;min-width:460px;box-shadow:0 20px 60px rgba(0,0,0,.18);animation:mIn .25s ease}
+@keyframes mIn{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:none}}
+.modal h3{font-size:15px;font-weight:600;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #f0f0f0}
+.m-row{margin-bottom:14px}.m-label{font-size:12px;color:#86909c;margin-bottom:6px}
+.m-input{width:100%;height:36px;border:1px solid #e8ecf0;border-radius:6px;padding:0 12px;font-size:13px;font-family:inherit;outline:none}.m-input:focus{border-color:#2a9df4}
+.m-textarea{width:100%;height:60px;border:1px solid #e8ecf0;border-radius:6px;padding:8px 12px;font-size:12px;font-family:inherit;outline:none;resize:vertical}.m-textarea:focus{border-color:#2a9df4}
+.m-ft{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+
+/* Dimension type badge */
+.dim-type{display:inline-block;padding:2px 6px;border-radius:3px;font-size:10px;font-weight:500;margin-top:4px}
+.dim-type.match{background:#e8f4fd;color:#2a9df4}
+.dim-type.ability{background:#e8ffea;color:#00b42a}
+</style>
+</head>
+<body>
+<div class="app">
+<!-- Sidebar -->
+<aside class="sidebar">
+<div class="s-logo">A</div>
+<div class="s-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+<div class="s-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+<div class="s-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div>
+<div class="s-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+<div class="s-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+<div class="s-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg></div>
+<div class="s-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+<div class="s-spacer"></div>
+<div class="s-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div>
+</aside>
+
+<div class="main">
+<!-- Topbar -->
+<header class="topbar">
+<div class="tb-ham"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></div>
+<div class="tb-title">发布职位</div>
+<div class="tb-spacer"></div>
+<div class="tb-search"><input placeholder="全局搜索，请输入关键字"/><button class="tb-search-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button></div>
+<button class="tb-add"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> 添加职位/简历</button>
+<button class="tb-help">▶ 帮助中心</button>
+<div class="tb-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></div>
+<div class="tb-avatar">😊</div>
+</header>
+
+<!-- Breadcrumb -->
+<div class="bc">
+<span class="bc-tag">发布职位</span>
+<div class="bc-right">🔄 清空</div>
+</div>
+
+<!-- Steps -->
+<div class="steps-bar"><div class="steps-wrap" id="stepsBar"></div></div>
+
+<!-- Content -->
+<div class="content-scroll">
+<div class="content-inner">
+
+  <!-- 1. 策略选择器 -->
+  <div class="card">
+    <div class="ch"><div class="ct">1. 策略选择器</div><div class="ctime">更新时间：2026-03-17</div></div>
+    <div class="sg" id="stratGrid"></div>
+  </div>
+
+  <!-- 2. 综合评估规则 -->
+  <div class="card">
+    <div class="ch">
+      <div><div class="ct">2. 综合评估规则（星级评定）</div></div>
+      <div class="tg on" id="ruleTg" onclick="tgSec('rule')"><div class="tg-d"></div></div>
+    </div>
+    <div id="ruleSec">
+      <div class="rt-head"><div>评估维度</div><div>参数配置</div></div>
+      <div id="ruleList"></div>
+      <div class="add-rule" onclick="addRule()">＋ 添加自定义评估维度</div>
+
+      <div style="margin-top:20px">
+        <div style="font-size:13px;font-weight:600;color:#475569;margin-bottom:10px">星级映射规则</div>
+        <div style="font-size:11px;color:#86909c;margin-bottom:8px">根据加权总分映射为星级，点击分数可修改区间</div>
+        <div class="star-grid" id="starGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 自动筛选阈值 -->
+  <div class="card">
+    <div class="ch">
+      <div><div class="ct">3. 自动筛选阈值</div></div>
+      <div class="tg on" id="filterTg" onclick="tgSec('filter')"><div class="tg-d"></div></div>
+    </div>
+    <div id="filterSec">
+      <div class="filter-simple">
+        <div class="filter-item">
+          <span class="filter-label">最低通过星级</span>
+          <div class="filter-star-btns" id="fStarBtns"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+</div>
+</div>
+
+<!-- Bottom bar -->
+<div class="bb"><div class="bb-inner"><button class="btn btn-o" onclick="toast('返回上一步')">上一步</button><div class="btn-g"><button class="btn btn-o" id="saveBtn" onclick="doSave()">保存草稿</button><button class="btn btn-p" onclick="doNext()">下一步</button></div></div></div>
+
+<!-- Modals -->
+<div class="mbg" id="customModal" onclick="this.classList.remove('show')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3>自定义策略模板</h3>
+    <div class="m-row"><div class="m-label">模板名称</div><input class="m-input" id="cmName" placeholder="例：互联网运营类"/></div>
+    <div class="m-row"><div class="m-label">模板描述</div><textarea class="m-textarea" id="cmDesc" placeholder="简要描述该模板的筛选侧重点"></textarea></div>
+    <div class="m-ft"><button class="btn btn-o" onclick="closeM('customModal')">取消</button><button class="btn btn-p" onclick="saveCustom()">确认创建</button></div>
+  </div>
+</div>
+
+<div class="mbg" id="addRuleModal" onclick="this.classList.remove('show')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3>添加自定义评估维度</h3>
+    <div class="m-row"><div class="m-label">维度名称</div><input class="m-input" id="arName" placeholder="例：行业资源"/></div>
+    <div class="m-row"><div class="m-label">评分说明</div><input class="m-input" id="arDesc" placeholder="例：拥有行业头部资源"/></div>
+    <div class="m-row"><div class="m-label">默认分值</div><input class="m-input" id="arVal" type="number" value="10" min="0" max="50" style="width:80px"/></div>
+    <div class="m-ft"><button class="btn btn-o" onclick="closeM('addRuleModal')">取消</button><button class="btn btn-p" onclick="confirmAdd()">确认添加</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STEPS=[{name:"职位信息",done:true},{name:"AI评估规则配置",active:true},{name:"AI面试设置"},{name:"系统设置"},{name:"招聘渠道设置"}];
+
+// 星级映射规则 - 可编辑
+let STARS=[
+  {s:5,min:90,max:100,l:"极度匹配"},
+  {s:4,min:75,max:89,l:"高度匹配"},
+  {s:3,min:60,max:74,l:"基本匹配"},
+  {s:2,min:40,max:59,l:"部分匹配"},
+  {s:1,min:0,max:39,l:"不匹配"}
+];
+
+// 统一评估规则模板：每个维度有 weight（权重%）和 params（分档）
+// 分档的 v 表示该档在该维度满分中的得分百分比（最终得分 = v/最高档v * weight）
+const TPL={
+  tech:{name:"技术类筛选",icon:"</>",desc:"侧重硬技能、项目经验、算法能力。",
+    rules:[
+      {name:"经验匹配", weight:25, type:"match", params:[{lb:"完全对口：",v:25,ut:"分"},{lb:"相关经验：",v:15,ut:"分"},{lb:"跨行业：",v:5,ut:"分"}]},
+      {name:"技能匹配", weight:25, type:"match", params:[{lb:"完全匹配：",v:25,ut:"分"},{lb:"部分匹配：",v:13,ut:"分"},{lb:"不匹配：",v:0,ut:"分"}]},
+      {name:"学历专业",  weight:10, type:"match", params:[{lb:"专业对口：",v:10,ut:"分"},{lb:"专业相关：",v:7,ut:"分"},{lb:"不符合：",v:2,ut:"分"}]},
+      {name:"职业轨迹",  weight:10, type:"match", params:[{lb:"晋升对口：",v:10,ut:"分"},{lb:"有关联：",v:5,ut:"分"},{lb:"不相关：",v:1,ut:"分"}]},
+      {name:"教育水平",  weight:10, type:"ability", params:[{lb:"博士：",v:10,ut:"分"},{lb:"硕士：",v:8,ut:"分"},{lb:"本科：",v:6,ut:"分"},{lb:"专科：",v:4,ut:"分"},{lb:"985/211加分：+",v:2,ut:"分"}]},
+      {name:"技能证书",  weight:10, type:"ability", params:[{lb:"精通+高含金量证书：",v:10,ut:"分"},{lb:"熟练：",v:7,ut:"分"},{lb:"基础：",v:4,ut:"分"},{lb:"几乎无：",v:1,ut:"分"}]},
+      {name:"职业稳定性", weight:10, type:"ability", params:[{lb:"稳定3年+有成果：",v:10,ut:"分"},{lb:"稳定2年左右：",v:6,ut:"分"},{lb:"频繁跳槽：",v:2,ut:"分"}]}
+    ]},
+  sales:{name:"销售/市场类",icon:"📊",desc:"侧重沟通能力、行业资源、业绩指标。",
+    rules:[
+      {name:"经验匹配", weight:25, type:"match", params:[{lb:"完全对口：",v:25,ut:"分"},{lb:"相关行业：",v:13,ut:"分"},{lb:"跨行业：",v:3,ut:"分"}]},
+      {name:"技能匹配", weight:25, type:"match", params:[{lb:"完全匹配：",v:25,ut:"分"},{lb:"部分匹配：",v:13,ut:"分"},{lb:"不匹配：",v:0,ut:"分"}]},
+      {name:"学历专业",  weight:10, type:"match", params:[{lb:"专业对口：",v:10,ut:"分"},{lb:"专业相关：",v:7,ut:"分"},{lb:"不符合：",v:2,ut:"分"}]},
+      {name:"职业轨迹",  weight:10, type:"match", params:[{lb:"晋升对口：",v:10,ut:"分"},{lb:"有关联：",v:5,ut:"分"},{lb:"不相关：",v:1,ut:"分"}]},
+      {name:"教育水平",  weight:10, type:"ability", params:[{lb:"博士：",v:10,ut:"分"},{lb:"硕士：",v:8,ut:"分"},{lb:"本科：",v:6,ut:"分"},{lb:"专科：",v:4,ut:"分"},{lb:"985/211加分：+",v:2,ut:"分"}]},
+      {name:"技能证书",  weight:10, type:"ability", params:[{lb:"精通+高含金量证书：",v:10,ut:"分"},{lb:"熟练：",v:7,ut:"分"},{lb:"基础：",v:4,ut:"分"},{lb:"几乎无：",v:1,ut:"分"}]},
+      {name:"职业稳定性", weight:10, type:"ability", params:[{lb:"稳定3年+有成果：",v:10,ut:"分"},{lb:"稳定2年左右：",v:6,ut:"分"},{lb:"频繁跳槽：",v:2,ut:"分"}]}
+    ]},
+  general:{name:"通用/职能类",icon:"👥",desc:"侧重稳定性、教育背景、综合素质。",
+    rules:[
+      {name:"经验匹配", weight:20, type:"match", params:[{lb:"完全对口：",v:20,ut:"分"},{lb:"相关经验：",v:12,ut:"分"},{lb:"无经验：",v:3,ut:"分"}]},
+      {name:"技能匹配", weight:20, type:"match", params:[{lb:"完全匹配：",v:20,ut:"分"},{lb:"部分匹配：",v:10,ut:"分"},{lb:"不匹配：",v:0,ut:"分"}]},
+      {name:"学历专业",  weight:15, type:"match", params:[{lb:"专业对口：",v:15,ut:"分"},{lb:"专业相关：",v:10,ut:"分"},{lb:"不符合：",v:3,ut:"分"}]},
+      {name:"职业轨迹",  weight:10, type:"match", params:[{lb:"晋升对口：",v:10,ut:"分"},{lb:"有关联：",v:5,ut:"分"},{lb:"不相关：",v:1,ut:"分"}]},
+      {name:"教育水平",  weight:15, type:"ability", params:[{lb:"博士：",v:15,ut:"分"},{lb:"硕士：",v:12,ut:"分"},{lb:"本科：",v:9,ut:"分"},{lb:"专科：",v:5,ut:"分"},{lb:"985/211加分：+",v:3,ut:"分"}]},
+      {name:"技能证书",  weight:10, type:"ability", params:[{lb:"精通+高含金量证书：",v:10,ut:"分"},{lb:"熟练：",v:7,ut:"分"},{lb:"基础：",v:4,ut:"分"},{lb:"几乎无：",v:1,ut:"分"}]},
+      {name:"职业稳定性", weight:10, type:"ability", params:[{lb:"稳定3年+有成果：",v:10,ut:"分"},{lb:"稳定2年左右：",v:6,ut:"分"},{lb:"频繁跳槽：",v:2,ut:"分"}]}
+    ]},
+  custom:{name:"自定义模板",icon:"✏️",desc:"自定义各维度评分参数。",isCust:true,rules:[]}
+};
+
+let cur='tech', rules=[], ruleOn=true, fOn=true, fStar=3;
+
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200)}
+function openM(id){document.getElementById(id).classList.add('show')}
+function closeM(id){document.getElementById(id).classList.remove('show')}
+
+function renderSteps(){
+  document.getElementById('stepsBar').innerHTML=STEPS.map((s,i)=>{
+    const c=s.done?'done':s.active?'active':'pending';
+    return`<div class="step ${c}"><div class="step-c ${c}">${s.done?'✓':i+1}</div><div class="step-t"><div class="sl">Step ${i+1}</div><div class="sn">${s.name}</div></div></div>${i<STEPS.length-1?`<div class="step-l ${i===0?'done':''}"></div>`:''}`
+  }).join('');
+}
+
+function renderStrat(){
+  const keys=Object.keys(TPL).sort((a,b)=>{
+    if(TPL[a].isCust) return 1;
+    if(TPL[b].isCust) return -1;
+    return 0;
+  });
+  document.getElementById('stratGrid').innerHTML=keys.map(k=>{
+    const t=TPL[k];
+    return`<div class="sc ${cur===k?'active':''} ${t.isCust?'custom':''}" onclick="pickTpl('${k}')"><div class="sc-ck">✓</div><div class="sc-icon">${t.icon}</div><div class="sc-name">${t.name}</div><div class="sc-desc">${t.desc}</div></div>`;
+  }).join('');
+}
+
+function pickTpl(k){
+  if(TPL[k].isCust){openM('customModal');return}
+  cur=k; loadTpl(); renderStrat(); renderRules(); toast('已切换到「'+TPL[k].name+'」');
+}
+
+function loadTpl(){rules=JSON.parse(JSON.stringify(TPL[cur].rules))}
+
+function tgSec(t){
+  if(t==='rule'){ruleOn=!ruleOn;updTg('ruleTg',ruleOn);document.getElementById('ruleSec').className=ruleOn?'':'dis'}
+  if(t==='filter'){fOn=!fOn;updTg('filterTg',fOn);document.getElementById('filterSec').className=fOn?'':'dis'}
+}
+function updTg(id,on){document.getElementById(id).className='tg '+(on?'on':'off')}
+
+function renderRules(){
+  const total=rules.reduce((s,r)=>s+(r.weight||0),0);
+  const cls=total===100?'ok':Math.abs(total-100)<=5?'warn':'err';
+  const tip=total===100?'✓ 权重合计 = 100%':`⚠ 当前合计 = ${total}%`;
+  let headerHTML=`<div class="rt-header-row"><span style="font-size:12px;color:#86909c">各维度权重之和应等于 100%</span><span class="wt-sum ${cls}">${tip}</span></div>`;
+
+  const rowsHTML=rules.map((r,ri)=>{
+    const typeLabel=r.type==='match'?'岗位相关':'通用素质';
+    const typeCls=r.type==='match'?'match':'ability';
+    const badge=`<div class="rt-weight-wrap"><span class="rt-weight-label">权重</span><input class="ni-weight" type="number" value="${r.weight||0}" min="0" max="100" data-r="${ri}" onchange="updWeight(this)"/><span class="rt-weight-label">%</span></div>`;
+    const paramsHTML=r.params.map((p,pi)=>`<div class="rt-param-row">${p.lb?`<span class="lb">${p.lb}</span>`:''}<input class="ni" type="number" value="${p.v}" min="0" max="100" data-r="${ri}" data-p="${pi}" onchange="updP(this)"/>${p.ut?`<span class="ut">${p.ut}</span>`:''}</div>`).join('');
+    return`<div class="rt-row"><div class="rt-name">${r.name}<br/><span class="dim-type ${typeCls}">${typeLabel}</span><br/>${badge}</div><div class="rt-params">${paramsHTML}</div></div>`;
+  }).join('');
+
+  document.getElementById('ruleList').innerHTML=headerHTML+rowsHTML;
+}
+
+function updWeight(el){
+  const ri=+el.dataset.r;
+  const v=Math.max(0,Math.min(100,+el.value)); el.value=v;
+  rules[ri].weight=v;
+  renderRules();
+}
+
+function updP(el){
+  const ri=+el.dataset.r, pi=+el.dataset.p;
+  const v=Math.max(0,Math.min(100,+el.value)); el.value=v;
+  rules[ri].params[pi].v=v;
+}
+
+function addRule(){
+  document.getElementById('arName').value='';
+  document.getElementById('arDesc').value='';
+  document.getElementById('arVal').value=10;
+  openM('addRuleModal');
+}
+
+function confirmAdd(){
+  const n=document.getElementById('arName').value.trim();
+  const d=document.getElementById('arDesc').value.trim();
+  const v=+document.getElementById('arVal').value||10;
+  if(!n){toast('请输入维度名称');return}
+  rules.push({name:n, weight:0, type:'ability', params:[{lb:(d||n)+'：+',v,ut:'分'}]});
+  renderRules(); closeM('addRuleModal'); toast('已添加「'+n+'」');
+}
+
+function renderSG(){
+  document.getElementById('starGrid').innerHTML=STARS.map((r,si)=>{
+    let st='';for(let i=0;i<5;i++)st+=`<span class="${i<r.s?'star-on':'star-off'}">★</span>`;
+    return`<div class="star-item"><div class="star-display">${st}</div><div class="star-range"><input class="star-range-input" type="number" value="${r.min}" min="0" max="100" data-si="${si}" data-field="min" onchange="updStar(this)"/> – <input class="star-range-input" type="number" value="${r.max}" min="0" max="100" data-si="${si}" data-field="max" onchange="updStar(this)"/> 分</div><div class="star-lbl">${r.l}</div></div>`;
+  }).join('');
+}
+
+function updStar(el){
+  const si=+el.dataset.si, field=el.dataset.field;
+  const v=Math.max(0,Math.min(100,+el.value)); el.value=v;
+  STARS[si][field]=v;
+  // 自动调整相邻区间
+  if(field==='min' && si<STARS.length-1){
+    STARS[si+1].max=v-1;
+  }
+  if(field==='max' && si>0){
+    STARS[si-1].min=v+1;
+  }
+  renderSG();
+}
+
+function renderFS(){
+  document.getElementById('fStarBtns').innerHTML=[1,2,3,4,5].map(s=>
+    `<button class="f-star-btn ${fStar===s?'on':'off'}" onclick="fStar=${s};renderFS()">${s}★</button>`
+  ).join('');
+}
+
+function saveCustom(){
+  const n=document.getElementById('cmName').value.trim();
+  const d=document.getElementById('cmDesc').value.trim();
+  if(!n){toast('请输入模板名称');return}
+  // 生成唯一 key，避免与已有模板冲突
+  const key='custom_'+Date.now();
+  TPL[key]={name:n,icon:'🎯',desc:d||'自定义模板',isCust:false,rules:JSON.parse(JSON.stringify(TPL.tech.rules))};
+  // 确保末尾始终保留一个空白自定义占位卡片
+  delete TPL.custom;
+  TPL.custom={name:"自定义模板",icon:"✏️",desc:"自定义各维度评分参数。",isCust:true,rules:[]};
+  cur=key; loadTpl(); renderStrat(); renderRules();
+  closeM('customModal');
+  document.getElementById('cmName').value='';
+  document.getElementById('cmDesc').value='';
+  toast('已创建「'+n+'」');
+}
+
+function doSave(){
+  const b=document.getElementById('saveBtn');
+  b.textContent='✓ 已保存';b.style.color='#16a34a';b.style.borderColor='#16a34a';
+  setTimeout(()=>{b.textContent='保存草稿';b.style.color='';b.style.borderColor=''},2000);
+  toast('草稿已保存');
+}
+function doNext(){toast('配置已保存，进入下一步')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mbg.show').forEach(el=>el.classList.remove('show'))});
+
+loadTpl(); renderSteps(); renderStrat(); renderRules(); renderSG(); renderFS();
+</script>
+</body>
+</html>
